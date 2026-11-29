@@ -1,0 +1,5 @@
+modelos/
+__pycache__/
+*.pyc
+resultados.db
+baseline.json

@@ -1,0 +1,1 @@
+{"metricas": {"tam_img": 32, "filtros": 8, "perdida_final": 1.0684761944271268, "val_accuracy": 0.47619047619047616, "n_val": 21, "accuracy": 0.3125, "matriz_confusion": [[0, 0, 7], [0, 0, 4], [0, 0, 5]], "clases": ["vehiculo", "peaton", "otros"], "n_test": 16}, "tiempo_s": 4.20915675163269, "nodo": "324e7a14aa49"}

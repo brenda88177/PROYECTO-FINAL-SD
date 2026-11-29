@@ -1,0 +1,65 @@
+services:
+
+  coordinador:
+    build: .
+    image: grpc-img
+    command: ["python3", "coordinador.py"]
+    restart: unless-stopped            # si se cae, vuelve y recupera la cola desde resultados.db
+    volumes:
+      - ./resultados.db:/workspace/resultados.db
+    healthcheck:
+      test: ["CMD", "python3", "-c",
+             "import grpc; grpc.channel_ready_future(grpc.insecure_channel('localhost:50051')).result(timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [grpc-net]
+
+  nodo:                                 # escalar: --scale nodo=1|2|4
+    build: .
+    image: grpc-img
+    command: ["python3", "nodo.py"]
+    restart: unless-stopped
+    environment:
+      - COORDINADOR=coordinador:50051
+      - LIMITE_LINEAL=2                 # bulkhead: trabajos simultaneos por modelo
+      - LIMITE_MLP=1
+      - LIMITE_CNN=1
+      - TORCH_THREADS=2
+    volumes:
+      - ./modelos:/workspace/modelos    # modelos y checkpoints por job_id (compartido)
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2g
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/listo"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    depends_on:
+      coordinador:
+        condition: service_healthy
+    networks: [grpc-net]
+
+  cliente:
+    build: .
+    image: grpc-img
+    command: ["python3", "client.py"]
+    profiles: ["cliente"]               # no arranca con 'up'; usa 'run'
+    stdin_open: true
+    tty: true
+    environment:
+      - COORDINADOR=coordinador:50051
+    volumes:
+      - ./resultados.db:/workspace/resultados.db:ro
+      - ./modelos:/workspace/modelos
+    depends_on:
+      coordinador:
+        condition: service_healthy
+    networks: [grpc-net]
+
+networks:
+  grpc-net:
+    driver: bridge
