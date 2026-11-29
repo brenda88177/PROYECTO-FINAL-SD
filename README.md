@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Servidor distribuido de pipelines de entrenamiento
 
 Coordinador + nodos por gRPC en Docker. Entrena regresión lineal, MLP y CNN
@@ -73,3 +74,6 @@ Ajusta `epocas` de la CNN en `referencia.py` para que cada trabajo dure ≥ 1 mi
 - `prepare_data.py` (extracción de nuScenes) no se pudo probar sin el dataset; revisa que el conteo de filas y escenas (1-10) sea el esperado.
 - Con `--sintetico` el R² alto **no demuestra nada** sobre nuScenes.
 - No incluye el dashboard web (punto extra) ni la base como servicio web.
+=======
+# PROYECTO-FINAL-SD
+>>>>>>> 52d73385d47f0587c6d6fa64a26cc15d19c48a9d
